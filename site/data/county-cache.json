@@ -324,7 +324,7 @@
   },
   "6525 KILPATRICK LN, MADISON, WI": {
     "countyFips": null,
-    "checkedAt": "2026-12-01T21:29:02.062Z",
+    "checkedAt": "2026-12-08T22:17:27.818Z",
     "checkedWithPostalCode": "53718",
     "countyFallbackVersion": 1
   },
@@ -1679,5 +1679,11 @@
     },
     "checkedAt": "2026-11-20T13:09:41.752Z",
     "checkedWithPostalCode": null
+  },
+  "1225 BUSINESS 18 151, MOUNT HOREB, WI": {
+    "countyFips": null,
+    "checkedAt": "2026-12-08T22:17:27.229Z",
+    "checkedWithPostalCode": "53572",
+    "countyFallbackVersion": 1
   }
 }
