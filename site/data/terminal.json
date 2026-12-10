@@ -7,7 +7,7 @@
   "reportTime": "10:30 AM",
   "wholesale": 2.3416,
   "source": "https://old.axxispetro.com/download/wisconsin-cta.txt",
-  "attemptedAt": "2026-12-10T05:45:23.018Z",
+  "attemptedAt": "2026-12-10T06:24:25.101Z",
   "retrievedAt": "2026-12-10T05:45:23.540Z",
-  "lastError": null
+  "lastError": "Today's terminal report is not available (received 2026-12-09)."
 }
