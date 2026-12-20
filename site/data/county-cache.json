@@ -19,7 +19,7 @@
   },
   "4222 E WASHINGTON AVE, MADISON, WI": {
     "countyFips": null,
-    "checkedAt": "2026-12-13T02:37:43.248Z",
+    "checkedAt": "2026-12-20T13:36:07.088Z",
     "checkedWithPostalCode": "53704",
     "countyFallbackVersion": 1
   },
@@ -1515,7 +1515,7 @@
   },
   "5418 N. BLUEBILL PARK DRIVE, WESTPORT, WI": {
     "countyFips": null,
-    "checkedAt": "2026-12-13T02:37:43.888Z",
+    "checkedAt": "2026-12-20T13:36:07.623Z",
     "checkedWithPostalCode": "53597",
     "countyFallbackVersion": 1
   },
@@ -1547,7 +1547,7 @@
   },
   "2703 W BELTLINE HWY, MADISON, WI": {
     "countyFips": null,
-    "checkedAt": "2026-12-13T02:37:44.484Z",
+    "checkedAt": "2026-12-20T13:36:08.179Z",
     "checkedWithPostalCode": null,
     "countyFallbackVersion": 1
   },
