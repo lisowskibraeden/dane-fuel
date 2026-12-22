@@ -1685,5 +1685,15 @@
     "checkedAt": "2026-12-08T22:17:27.229Z",
     "checkedWithPostalCode": "53572",
     "countyFallbackVersion": 1
+  },
+  "2810 FISH HATCHERY ROAD, FITCHBURG, WI": {
+    "countyFips": "55025",
+    "matchedAddress": "2810 FISH HATCHERY RD, FITCHBURG, WI, 53713",
+    "coordinates": {
+      "x": -89.409639196967,
+      "y": 43.030806204682
+    },
+    "checkedAt": "2026-12-22T03:47:15.922Z",
+    "checkedWithPostalCode": "53713"
   }
 }
