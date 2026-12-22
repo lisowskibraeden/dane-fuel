@@ -30,6 +30,18 @@ The separate [GasBuddy verification](https://github.com/lisowskibraeden/dane-fue
 - [AAA station-level finder](https://www.acg.aaa.com/drivers-safety/fuel-prices.html): a separate tool from the AAA averages website, covering stations across brands. Its published link goes to an OPIS-hosted service. This is a consumer finder, not a demonstrated free redistribution API for our site; no publisher token was repurposed.
 - [OPIS PricePro](https://info.opisnet.com/opis-pricepro-improve-retail-fuel-pricing-strategies): a supported cross-brand real-time feed product with API integration, offered through sales/demo. No zero-cost license or public-display permission has been obtained.
 
+## Chains' own prices, checked December 21, 2026
+
+| Chain | Result |
+| --- | --- |
+| Costco | Publishes prices, but refuses the collector's requests (HTTP 429, even one at a time). Not used. |
+| 7-Eleven, Speedway | Used. The public store search returns per-grade prices; it lists one Speedway near Madison. |
+| BP/Amoco, Cenex | Locators list stations without prices. |
+| Woodman's | Store pages show gas station hours, not prices. |
+| Shell | No prices found on the Madison locator page. |
+| Mobil/Exxon, Casey's | Sites refuse automated requests. Not used. |
+| Citgo | Station search requires a reCAPTCHA token. Not used. |
+
 ## Current limitations
 
 Collection depends on the public website continuing to serve its search operations. The scraper uses the same anonymous session that loaded the search page, spaces requests apart, honors a bounded rate-limit cooldown and records failures. It does not automate CAPTCHA interaction.

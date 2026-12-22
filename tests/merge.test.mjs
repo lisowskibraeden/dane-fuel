@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {combineStations,sameKwikTrip} from '../scripts/merge.mjs';
+import {combineStations,sameStore} from '../scripts/merge.mjs';
 import {eligibleStations} from '../scripts/core.mjs';
 const now=Date.parse('2026-12-21T20:00:00Z'),ago=h=>new Date(now-h*3600e3).toISOString();
 const gb=(id,name,address,city,h,price=3)=>({id,name,address,city,state:'WI',fuel:'regular',price,reportedAt:ago(h),observedAt:ago(0),payment:'credit',source:'GasBuddy',countyFips:'55025'});
@@ -22,9 +22,9 @@ test('one store listed by both sources appears once, using the newer quote',()=>
 });
 test('store matching tolerates spelling differences but not other stores or brands',()=>{
  const g=(address,city,name='Kwik Trip')=>gb('5',name,address,city,1);
- assert.ok(sameKwikTrip(g('4848 Cty Hwy V','De Forest'),kt(557,'4848 COUNTY ROAD V','DEFOREST')));
- assert.ok(sameKwikTrip(g('2402 W Broadway','Madison'),kt(965,'2402 W BROADWAY','MONONA')));
- assert.ok(!sameKwikTrip(g('916 Janesville St','Oregon'),kt(372,'951 JANESVILLE ST','OREGON')));
- assert.ok(!sameKwikTrip(g('401 North Main St','Verona'),kt(1,'401 NORTH TOWNE RD','DEFOREST')));
- assert.ok(!sameKwikTrip(g('9 Tower Dr','Sun Prairie','Shell'),kt(9,'9 TOWER DR','SUN PRAIRIE')));
+ assert.ok(sameStore(g('4848 Cty Hwy V','De Forest'),kt(557,'4848 COUNTY ROAD V','DEFOREST')));
+ assert.ok(sameStore(g('2402 W Broadway','Madison'),kt(965,'2402 W BROADWAY','MONONA')));
+ assert.ok(!sameStore(g('916 Janesville St','Oregon'),kt(372,'951 JANESVILLE ST','OREGON')));
+ assert.ok(!sameStore(g('401 North Main St','Verona'),kt(1,'401 NORTH TOWNE RD','DEFOREST')));
+ assert.ok(!sameStore(g('9 Tower Dr','Sun Prairie','Shell'),kt(9,'9 TOWER DR','SUN PRAIRIE')));
 });

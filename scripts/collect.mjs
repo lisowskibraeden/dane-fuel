@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {collectGasBuddy} from './gasbuddy.mjs';
 import {countyAddressMatch} from './county.mjs';
 import {collectKwikTrip} from './kwiktrip.mjs';
+import {collectChains} from './chains.mjs';
 import {TOWNS,mergeStations,censusMatch} from './core.mjs';
 import {combineStations} from './merge.mjs';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -21,15 +22,17 @@ const gasbuddy=await collectGasBuddy({towns:limited,standardChrome:process.argv.
 const pages=gasbuddy.pages,fresh=[...gasbuddy.stations];
 const fatal=gasbuddy.fatal,gasbuddyOk=gasbuddy.stations.length>0;
 if(fatal)console.error(fatal);
-// Always add Kwik Trip's own feed: it covers stores without a recent GasBuddy report.
+// Always add prices the chains publish themselves: they cover stores without a recent GasBuddy report.
 // A blocked GasBuddy request is not retried or bypassed; its earlier reports are kept.
 let official={stations:[],pages:[]};
 if(!gasbuddyOnly){
- official=await collectKwikTrip({getJSON:async url=>{
-  const r=await fetch(url,{signal:AbortSignal.timeout(20000),headers:{'User-Agent':'DaneFuel/1.0'}});
-  if(!r.ok)throw Error(`Kwik Trip HTTP ${r.status}`);
+ const getJSON=async(url,{headers,...options}={})=>{
+  const r=await fetch(url,{...options,signal:AbortSignal.timeout(20000),headers:{'User-Agent':'DaneFuel/1.0',...headers}});
+  if(!r.ok)throw Error(`${new URL(url).hostname} HTTP ${r.status}`);
   return r.json();
- }});
+ };
+ const [kwik,chains]=await Promise.all([collectKwikTrip({getJSON}),collectChains({getJSON})]);
+ official={stations:[...kwik.stations,...chains.stations],pages:[...kwik.pages,...chains.pages]};
  fresh.push(...official.stations);
 }
 // Confirm county from full street address using the free Census Geocoder.
@@ -71,15 +74,17 @@ for(let i=0;i<unique.length;i+=3){
 }
 const success=unique.some(s=>s.countyFips==='55025');
 const merged=combineStations(previous.stations||[],unique);
-const source=[gasbuddyOk?'GasBuddy':null,official.stations.length?'Kwik Trip':null].filter(Boolean).join(' + ')||previous.source||'GasBuddy';
+const officialSources=[...new Set(official.stations.map(s=>s.source))];
+const source=[gasbuddyOk?'GasBuddy':null,...officialSources].filter(Boolean).join(' + ')||previous.source||'GasBuddy';
 // Older files have no gasbuddySuccessAt; their source names whichever feed succeeded.
 const gasbuddySuccessAt=gasbuddyOk?new Date().toISOString():previous.gasbuddySuccessAt||(previous.source==='GasBuddy'?previous.lastSuccessAt:null)||null;
-const incomplete=!gasbuddyOk||pages.some(p=>!['ok','empty'].includes(p.status))||(!gasbuddyOnly&&!official.stations.length)||official.pages.some(p=>p.status==='error')||geocodeErrors>0;
+const incomplete=!gasbuddyOk||pages.some(p=>!['ok','empty'].includes(p.status))||official.pages.some(p=>p.status==='error')||geocodeErrors>0;
 const message=!success?fatal||'No usable station prices were retrieved. Saved prices have not been marked fresh.':[
  gasbuddyOk?`GasBuddy: ${gasbuddy.inventoryCount} unique station listings checked across configured Dane-area communities, including all available pagination; ${gasbuddy.stations.length} regular-price reports retrieved.`:'GasBuddy was unavailable. Its earlier reports are kept with their original times until they are 24 hours old.',
- official.stations.length?`Kwik Trip: ${official.stations.length} regular-87 quotes from its own store feed. Times indicate retrieval; the provider does not supply price-change times.`:gasbuddyOnly?null:'The Kwik Trip store feed was unavailable.',
+ official.stations.length?`${official.stations.length} regular quotes from the chains themselves (${officialSources.join(', ')}). Their times indicate retrieval; they do not supply price-change times.`:null,
+ official.pages.some(p=>p.status==='error')?`${official.pages.filter(p=>p.status==='error').length} chain store checks failed.`:null,
  'Only recent Dane County matches are ranked; missing or outdated reports do not establish a current price.'].filter(Boolean).join(' ');
-const result={schemaVersion:1,gasbuddyError:fatal,gasbuddyOk,gasbuddySuccessAt,inventoryCount:gasbuddy.inventoryCount,source,fuel:'regular',scope:'Dane County, Wisconsin',attemptedAt,lastSuccessAt:success?new Date().toISOString():previous.lastSuccessAt,status:success?(incomplete?'partial':'ok'):'failed',message,geocodeErrors,pages,kwiktripPages:official.pages,stations:merged};
+const result={schemaVersion:1,gasbuddyError:fatal,gasbuddyOk,gasbuddySuccessAt,inventoryCount:gasbuddy.inventoryCount,source,fuel:'regular',scope:'Dane County, Wisconsin',attemptedAt,lastSuccessAt:success?new Date().toISOString():previous.lastSuccessAt,status:success?(incomplete?'partial':'ok'):'failed',message,geocodeErrors,pages,chainPages:official.pages,stations:merged};
 await fs.mkdir(path.dirname(DATA),{recursive:true});
 await fs.writeFile(DATA+'.tmp',JSON.stringify(result,null,2)+'\n');await fs.rename(DATA+'.tmp',DATA);
 await fs.writeFile(CACHE,JSON.stringify(cache,null,2)+'\n');

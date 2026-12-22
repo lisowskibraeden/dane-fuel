@@ -33,7 +33,7 @@ See [Wisconsin’s cost calculation guidance](https://datcp.wi.gov/Pages/Program
 
 ## Price sources and coverage
 
-Station reports come from GasBuddy searches across Dane County and surrounding communities. Addresses are checked against U.S. Census and official Dane County records before entering the ranking. Kwik Trip's own store feed is collected on every run and fills in stores without a recent GasBuddy report; when both list the same store, the newer quote is used. If GasBuddy is unavailable, its earlier reports are kept with their original times until they pass the 24-hour limit, and the site says so.
+Station reports come from GasBuddy searches across Dane County and surrounding communities. Addresses are checked against U.S. Census and official Dane County records before entering the ranking. Prices published by Kwik Trip, 7-Eleven and Speedway (one local store) are collected from the chains on every run and fill in stores without a recent GasBuddy report; when both list the same store, the newer quote is used. If GasBuddy is unavailable, its earlier reports are kept with their original times until they pass the 24-hour limit, and the site says so.
 
 Prices are saved snapshots. The app preserves source report times and excludes reports older than 24 hours. Missing prices, unmatched addresses, and source outages can reduce coverage. The lowest listed price is the lowest eligible report collected, and may change before you reach the pump.
 
