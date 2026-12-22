@@ -12,11 +12,12 @@ const brandLogo=name=>{const n=name.toLowerCase();return /kwik trip/.test(n)?'kw
 function render(){
  if(!data)return;
  const eligible=eligibleStations(data.stations||[],{maxAge:24,members:$('members').checked,cash:$('cash').checked});
- $('update-time').textContent=data.lastSuccessAt?`${data.source==='Kwik Trip'?'Kwik Trip only · ':''}Retrieved ${fmt(data.lastSuccessAt)}`:'No successful station update yet';
+ const gasbuddyDown=data.gasbuddyOk===false||data.source==='Kwik Trip';
+ $('update-time').textContent=data.lastSuccessAt?`Retrieved ${fmt(data.lastSuccessAt)}`:'No successful station update yet';
  $('update-detail').textContent=data.attemptedAt?`Attempted ${fmt(data.attemptedAt)}`:'';
  if(data.status==='failed')notice('Station update failed. Saved price timestamps are preserved.');
  else if(data.lastSuccessAt&&Date.now()-Date.parse(data.lastSuccessAt)>26*3600e3)notice('Station updates are behind. Check report times.');
- else if(data.status==='partial')notice(data.source==='Kwik Trip'?'Kwik Trip only · limited coverage. Lowest among listed stations.':'Partial coverage · some listings or county checks were unavailable.');
+ else if(data.status==='partial')notice(gasbuddyDown?(eligible.some(s=>s.source!=='Kwik Trip')?`GasBuddy unavailable at last update. Other brands are from earlier reports${data.gasbuddySuccessAt?`, retrieved ${fmt(data.gasbuddySuccessAt)}`:''}.`:'Kwik Trip only · limited coverage. Lowest among listed stations.'):'Partial coverage · some listings or county checks were unavailable.');
  else if(data.status==='not-run')notice('Waiting for the first station update.');else notice('');
  $('result-count').textContent=`${eligible.length} price${eligible.length===1?'':'s'}`;
  const list=$('station-list');list.replaceChildren();
@@ -33,8 +34,8 @@ function render(){
  const cashReports=(data.stations||[]).filter(s=>s.countyFips==='55025'&&((s.cashQuote&&Date.now()-Date.parse(s.cashQuote.reportedAt)<=86400e3)||s.payment==='cash')).length;
  $('cash-note').textContent=cashReports?`${cashReports} stations have a recent cash quote. Including cash prices uses the lower eligible cash or credit quote; this does not mean the station accepts cash only.`:'No separate recent cash quotes in this snapshot. Payment restrictions are not verified.';
  $('empty').hidden=eligible.length>0;
- $('source-label').textContent=`Station prices: ${data.source||'GasBuddy'}. Logos identify their respective brands; no affiliation.`;
- const pages=data.pages||[];$('coverage').textContent=data.source==='GasBuddy'&&Number.isInteger(data.inventoryCount)?`${data.inventoryCount} unique station listings checked across ${pages.length} Dane-area searches, with pagination. ${(data.stations||[]).filter(s=>s.countyFips==='55025').length} saved regular-price reports match Dane County. Missing and outdated reports are excluded from the ranking.`:data.source==='Kwik Trip'?'Kwik Trip only. Discovery checks the 100 nearest stores to Madison and selects fuel stores whose official county field is Dane, Wisconsin. Other brands are not included. Retrieval time is shown; the provider does not supply the price-change time.':`${pages.filter(p=>p.status==='ok').length} community lists returned prices; ${pages.filter(p=>p.status!=='ok').length} were empty, blocked or unavailable. ${(data.stations||[]).filter(s=>s.countyFips!=='55025').length} saved reports are outside the county or not county-verified.`;
+ $('source-label').textContent=`Station prices: ${[...new Set(eligible.map(s=>s.source||'GasBuddy'))].sort().join(' + ')||data.source||'GasBuddy'}. Logos identify their respective brands; no affiliation.`;
+ const pages=data.pages||[];const saved=(data.stations||[]).filter(s=>s.countyFips==='55025').length;$('coverage').textContent=`${gasbuddyDown?'GasBuddy could not be checked at the last update.':`${data.inventoryCount??0} unique GasBuddy listings checked across ${pages.length} Dane-area searches, with pagination.`} Kwik Trip prices also come from its own store feed; their times show retrieval, not price changes. ${eligible.length} of ${saved} saved Dane County prices match your filters and are under 24 hours old. Missing and outdated reports are excluded from the ranking.`;
  $('collector-message').textContent=data.message||'';
 }
 function safeSource(url){try{const u=new URL(url);if(u.origin==='https://api.kwiktrip.com'&&/^\/api\/location\/store\/information\/\d+$/.test(u.pathname))return u.href;if(u.origin==='https://www.gasbuddy.com'&&/^\/station\/\d+$/.test(u.pathname))return u.href}catch{}return 'https://www.gasbuddy.com/gasprices/wisconsin/madison'}

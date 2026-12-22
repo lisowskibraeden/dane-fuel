@@ -4,7 +4,8 @@ import {fileURLToPath} from 'node:url';
 import {collectGasBuddy} from './gasbuddy.mjs';
 import {countyAddressMatch} from './county.mjs';
 import {collectKwikTrip} from './kwiktrip.mjs';
-import {TOWNS,mergeStations,censusMatch,stationTime} from './core.mjs';
+import {TOWNS,mergeStations,censusMatch} from './core.mjs';
+import {combineStations} from './merge.mjs';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 // Standalone GasBuddy attempts never replace the site's working fallback data.
 const gasbuddyOnly=process.argv.includes('--gasbuddy-only');
@@ -17,19 +18,19 @@ const cache=await read(CACHE,{});
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 const limited=process.argv.includes('--smoke')?TOWNS.slice(0,1):TOWNS;
 const gasbuddy=await collectGasBuddy({towns:limited,standardChrome:process.argv.includes('--standard-chrome'),headless:!process.argv.includes('--headed'),channel:process.argv.includes('--chrome')?'chrome':undefined});
-const pages=gasbuddy.pages,fresh=gasbuddy.stations;
-let fatal=gasbuddy.fatal;
+const pages=gasbuddy.pages,fresh=[...gasbuddy.stations];
+const fatal=gasbuddy.fatal,gasbuddyOk=gasbuddy.stations.length>0;
 if(fatal)console.error(fatal);
-// A blocked GasBuddy request is not retried or bypassed. Use a first-party feed.
-let fallback=false;
-if(!fresh.length&&!gasbuddyOnly){
- fallback=true;
- const official=await collectKwikTrip({getJSON:async url=>{
+// Always add Kwik Trip's own feed: it covers stores without a recent GasBuddy report.
+// A blocked GasBuddy request is not retried or bypassed; its earlier reports are kept.
+let official={stations:[],pages:[]};
+if(!gasbuddyOnly){
+ official=await collectKwikTrip({getJSON:async url=>{
   const r=await fetch(url,{signal:AbortSignal.timeout(20000),headers:{'User-Agent':'DaneFuel/1.0'}});
   if(!r.ok)throw Error(`Kwik Trip HTTP ${r.status}`);
   return r.json();
  }});
- fresh.push(...official.stations);pages.push(...official.pages);
+ fresh.push(...official.stations);
 }
 // Confirm county from full street address using the free Census Geocoder.
 // Unmatched/ambiguous addresses never enter the Dane County ranking.
@@ -69,13 +70,21 @@ for(let i=0;i<unique.length;i+=3){
  if(i%24===0)console.log(`County checks: ${Math.min(i+3,unique.length)}/${unique.length}`);
 }
 const success=unique.some(s=>s.countyFips==='55025');
-const merged=mergeStations((previous.stations||[]).filter(s=>fallback?s.source==='Kwik Trip':s.source!=='Kwik Trip'),unique).filter(s=>Date.now()-Date.parse(stationTime(s))<7*86400e3);
-const result={schemaVersion:1,gasbuddyError:gasbuddy.fatal,inventoryCount:gasbuddy.inventoryCount,source:fallback?'Kwik Trip':'GasBuddy',fuel:'regular',scope:'Dane County, Wisconsin',attemptedAt,lastSuccessAt:success?new Date().toISOString():previous.lastSuccessAt,status:success?(pages.some(p=>!['ok','empty'].includes(p.status))||geocodeErrors?'partial':'ok'):'failed',message:fallback&&success?'Kwik Trip only: limited brand coverage, not the countywide lowest. Regular-87 quotes from the 100 nearest Madison stores, filtered to Dane County using the provider county field. Times indicate retrieval; the provider does not supply price-change times. GasBuddy was unavailable.':fatal||(success?`GasBuddy: ${gasbuddy.inventoryCount} unique station listings checked across configured Dane-area communities, including all available pagination. ${unique.length} regular-price reports retrieved. Only recent Dane County matches are ranked; missing or outdated reports do not establish a current price.`:'No usable station prices were retrieved. Saved prices have not been marked fresh.'),geocodeErrors,pages,stations:merged};
+const merged=combineStations(previous.stations||[],unique);
+const source=[gasbuddyOk?'GasBuddy':null,official.stations.length?'Kwik Trip':null].filter(Boolean).join(' + ')||previous.source||'GasBuddy';
+// Older files have no gasbuddySuccessAt; their source names whichever feed succeeded.
+const gasbuddySuccessAt=gasbuddyOk?new Date().toISOString():previous.gasbuddySuccessAt||(previous.source==='GasBuddy'?previous.lastSuccessAt:null)||null;
+const incomplete=!gasbuddyOk||pages.some(p=>!['ok','empty'].includes(p.status))||(!gasbuddyOnly&&!official.stations.length)||official.pages.some(p=>p.status==='error')||geocodeErrors>0;
+const message=!success?fatal||'No usable station prices were retrieved. Saved prices have not been marked fresh.':[
+ gasbuddyOk?`GasBuddy: ${gasbuddy.inventoryCount} unique station listings checked across configured Dane-area communities, including all available pagination; ${gasbuddy.stations.length} regular-price reports retrieved.`:'GasBuddy was unavailable. Its earlier reports are kept with their original times until they are 24 hours old.',
+ official.stations.length?`Kwik Trip: ${official.stations.length} regular-87 quotes from its own store feed. Times indicate retrieval; the provider does not supply price-change times.`:gasbuddyOnly?null:'The Kwik Trip store feed was unavailable.',
+ 'Only recent Dane County matches are ranked; missing or outdated reports do not establish a current price.'].filter(Boolean).join(' ');
+const result={schemaVersion:1,gasbuddyError:fatal,gasbuddyOk,gasbuddySuccessAt,inventoryCount:gasbuddy.inventoryCount,source,fuel:'regular',scope:'Dane County, Wisconsin',attemptedAt,lastSuccessAt:success?new Date().toISOString():previous.lastSuccessAt,status:success?(incomplete?'partial':'ok'):'failed',message,geocodeErrors,pages,kwiktripPages:official.pages,stations:merged};
 await fs.mkdir(path.dirname(DATA),{recursive:true});
 await fs.writeFile(DATA+'.tmp',JSON.stringify(result,null,2)+'\n');await fs.rename(DATA+'.tmp',DATA);
 await fs.writeFile(CACHE,JSON.stringify(cache,null,2)+'\n');
 console.log(result.message);
 console.log(`Saved attempt: ${DATA}`);
-for(const p of pages.filter(p=>p.status==='error'||p.status==='blocked'))console.error(`${p.town}: ${p.status}${p.error?': '+p.error:''}`);
+for(const p of [...pages,...official.pages].filter(p=>p.status==='error'||p.status==='blocked'))console.error(`${p.town}: ${p.status}${p.error?': '+p.error:''}`);
 console.log(`${result.status}: ${unique.length} new reports; ${unique.filter(s=>s.countyFips==='55025').length} county-verified.`);
-if(!success||(process.argv.includes('--require-gasbuddy')&&(result.source!=='GasBuddy'||gasbuddy.pages.some(p=>!['ok','empty'].includes(p.status)))))process.exitCode=1;
+if(!success||(process.argv.includes('--require-gasbuddy')&&(!gasbuddyOk||gasbuddy.pages.some(p=>!['ok','empty'].includes(p.status)))))process.exitCode=1;
