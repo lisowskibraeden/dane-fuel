@@ -1531,7 +1531,7 @@
   },
   "4821 E WASHINGTON AVE, MADISON, WI": {
     "countyFips": null,
-    "checkedAt": "2026-11-29T19:04:53.787Z",
+    "checkedAt": "2026-12-27T17:19:54.760Z",
     "checkedWithPostalCode": "53704",
     "countyFallbackVersion": 1
   },
@@ -1547,7 +1547,7 @@
   },
   "2703 W BELTLINE HWY, MADISON, WI": {
     "countyFips": null,
-    "checkedAt": "2026-12-20T13:36:08.179Z",
+    "checkedAt": "2026-12-27T17:19:55.406Z",
     "checkedWithPostalCode": null,
     "countyFallbackVersion": 1
   },
