@@ -1116,6 +1116,37 @@
       "retrievedAt": "2026-12-28T22:35:57.997Z",
       "recordedAt": "2026-12-28T22:35:58.010Z",
       "reconstructed": false
+    },
+    {
+      "id": "967/ULC10/2026-12-29/10:30 AM/2.1902/datcp-worksheet-v1",
+      "reportDate": "2026-12-29",
+      "reportTime": "10:30 AM",
+      "wholesale": 2.1902,
+      "estimatedMinimum": 2.97864876,
+      "displayMinimum": 2.979,
+      "terminalBranch": 2.97864876,
+      "retailerBranch": 2.891892,
+      "inputs": {
+        "saleDate": "2026-12-29",
+        "purchaseDate": "2026-12-28",
+        "terminalPrior": "2.1902",
+        "terminalPurchase": "",
+        "invoice": "2.1902",
+        "replacement": "2.1902",
+        "sellerType": "retailer",
+        "federalTax": "0.184",
+        "stateTax": "0.309",
+        "inspectionFee": "0.020",
+        "terminalDelivery": "0.025",
+        "purchaseDelivery": "0.025",
+        "invoiceDelivery": "0.025",
+        "replacementDelivery": "0.025"
+      },
+      "calculationVersion": "datcp-worksheet-v1",
+      "source": "https://old.axxispetro.com/download/wisconsin-cta.txt",
+      "retrievedAt": "2026-12-29T21:16:33.982Z",
+      "recordedAt": "2026-12-29T21:16:33.997Z",
+      "reconstructed": false
     }
   ]
 }
