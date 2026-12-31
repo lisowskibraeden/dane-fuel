@@ -3,11 +3,11 @@
   "terminal": "967",
   "city": "Madison, WI",
   "product": "ULC10",
-  "reportDate": "2026-12-30",
+  "reportDate": "2026-12-31",
   "reportTime": "10:30 AM",
-  "wholesale": 2.2185,
+  "wholesale": 2.1713,
   "source": "https://old.axxispetro.com/download/wisconsin-cta.txt",
-  "attemptedAt": "2026-12-30T22:22:02.875Z",
-  "retrievedAt": "2026-12-30T22:22:03.088Z",
+  "attemptedAt": "2026-12-31T21:53:58.761Z",
+  "retrievedAt": "2026-12-31T21:53:59.120Z",
   "lastError": null
 }
